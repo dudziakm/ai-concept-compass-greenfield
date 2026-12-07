@@ -15,7 +15,7 @@ export const createConceptSchema = z.object({
 });
 
 export const updateConceptSchema = createConceptSchema.partial().refine((input) => Object.keys(input).length > 0, {
-  message: "Przekaż co najmniej jedno pole do zmiany",
+  error: "Przekaż co najmniej jedno pole do zmiany",
 });
 
 export const createReviewSchema = z.object({
