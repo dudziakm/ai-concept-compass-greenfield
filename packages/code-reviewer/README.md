@@ -99,7 +99,7 @@ src/prompts.ts          system prompt i izolacja niezaufanego PR-a
 src/reviewer.ts         reusable single-shot reviewer + usage/cost/timeout
 src/index.ts            cienki stdin/file CLI i kody 0/1/2
 src/format-comment.ts   stały komentarz GitHub z markerem
-src/evals/              6 fixture'ów offline oraz kontrakt live matrix M5L3
+src/evals/              7 fixture'ów offline oraz kontrakt live matrix M5L3
 ```
 
 Świadomie nie używamy `ToolLoopAgent`: reviewer nie potrzebuje tools, a wymagany kontrakt dopuszcza dokładnie jedno wywołanie. To ogranicza koszt, prompt injection i blast radius.
@@ -131,10 +131,10 @@ cd packages/code-reviewer
 npm ci
 npm run typecheck
 npm test
-npm run eval:promptfoo
+npm run eval:review
 ```
 
-Offline promptfoo nie używa klucza ani modelu. Ten deterministyczny baseline sprawdza sześć stałych przypadków, pełny zestaw sześciu ocen `1..10` i kontrakt assertions. Nie jest dowodem jakości live modelu ani zastępstwem wymaganej później oceny wielomodelowej/LLM-rubric.
+Offline baseline nie używa klucza ani modelu. Ten deterministyczny baseline sprawdza siedem stałych przypadków, pełny zestaw sześciu ocen `1..10` i kontrakt assertions. Nie jest dowodem jakości live modelu ani zastępstwem wymaganej później oceny wielomodelowej/LLM-rubric. Alias `eval:promptfoo` został zachowany dla istniejących wywołań CI, ale nie uruchamia już promptfoo.
 
 Prawdziwe review (klucz ma już być bezpiecznie dostępny w środowisku; nie wpisuj go do repo ani argumentu CLI):
 
@@ -143,19 +143,19 @@ git diff --no-ext-diff --unified=80 origin/main...HEAD \
   | PR_TITLE="feat: przykład" PR_BODY="Opis" npm run review
 ```
 
-Live promptfoo dla sześciu kontraktowych fixture'ów nadal może użyć tego samego
+Live baseline dla siedmiu kontraktowych fixture'ów nadal może użyć tego samego
 reviewera (globalny model pozostaje tylko kompatybilnym ustawieniem CLI):
 
 ```bash
-PROMPTFOO_LIVE=1 npm run eval:promptfoo
+PROMPTFOO_LIVE=1 npm run eval:review
 ```
 
-Każdy live case nadal ma limit `$0.20/review`; pełny run może więc kosztować do `$1.20`. Nie uruchamiaj go automatycznie bez świadomego budżetu.
+Każdy live case nadal ma limit `$0.20/review`; pełny run może więc kosztować do `$1.40`. Nie uruchamiaj go automatycznie bez świadomego budżetu.
 
 ### M5L3 — manualna macierz trzech modeli
 
-`promptfoo.live.yaml` nie jest uruchamiany przez CI. Stosuje ten sam reviewer
-do jednego złożonego diffu React 16 → React 19 na trzech jawnie wybranych
+`src/evals/run-matrix-evals.ts` nie jest uruchamiany przez CI. Stosuje ten sam
+reviewer do jednego złożonego diffu React 16 → React 19 na trzech jawnie wybranych
 modelach: `z-ai/glm-5.1`, `deepseek/deepseek-v4-flash` i
 `mistralai/mistral-small-3.2-24b-instruct`. Fixture ma dokładnie trzy seedowane
 blokery: `ReactDOM.render`, string ref z `this.refs` oraz legacy context.
@@ -171,7 +171,7 @@ wszystkich trzech findingów i sześciu ocen. To dodaje trzy wywołania judge'a
 poza limitem `$0.20` pojedynczego reviewera, dlatego przed runem sprawdź aktualne
 ceny/model catalog i zapisz model IDs, wynik, koszt i czas bez klucza ani diffu.
 
-Zerokosztowy `npm run eval:promptfoo` pozostaje jedynym evalem w CI.
+Zerokosztowy `npm run eval:review` pozostaje jedynym evalem w CI.
 
 ## CI
 
@@ -186,7 +186,7 @@ Konfigurację sekretu, branch protection i dowodowych PR-ów opisuje [`context/t
 
 ## Weryfikacja bezpieczeństwa zależności
 
-`npm audit --omit=dev` jest czyste (`0` podatności). Pełny audit zgłasza podatności w dużym, wyłącznie developerskim drzewie `promptfoo`; nie są one częścią runtime reviewera. Aktualizuj promptfoo i ponawiaj audit przed publikacją, ale nie używaj `npm audit fix --force` bez przeglądu zmian.
+`npm audit --omit=dev` jest czyste (`0` podatności). Promptfoo zostało zastąpione natywnym runnerem z tymi samymi assertions, więc duże developerskie drzewo podatności nie jest już instalowane. Pełny audit należy nadal uruchamiać przed publikacją, ale nie wolno używać `npm audit fix --force` bez przeglądu zmian.
 
 ## Źródła API
 
