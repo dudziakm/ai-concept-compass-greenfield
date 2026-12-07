@@ -48,8 +48,8 @@ const requiredFiles = [
   ".github/workflows/ai-code-review.yml",
   ".github/workflows/publish-ai-toolkit.yml",
   "packages/code-reviewer/package.json",
-  "packages/code-reviewer/promptfooconfig.yaml",
-  "packages/code-reviewer/promptfoo.live.yaml",
+  "packages/code-reviewer/src/evals/run-evals.ts",
+  "packages/code-reviewer/src/evals/run-matrix-evals.ts",
   "skills/code-review/SKILL.md",
   "packages/ai-toolkit/package.json",
   "packages/ai-toolkit/package-lock.json",
@@ -291,31 +291,29 @@ for (const marker of [
 
 const reviewerPackagePath = "packages/code-reviewer/package.json";
 const reviewerPackage = await load(reviewerPackagePath);
-for (const marker of ['"node": ">=22.22.0"', '"build:eval"']) {
+for (const marker of ['"node": ">=22.22.0"', '"build:eval"', '"eval:review"', '"eval:matrix"']) {
   requireText(reviewerPackagePath, reviewerPackage, marker);
 }
-// The promptfoo version is owned by Renovate, so assert that the dependency exists with a semver
-// value instead of a literal version: a dependency bump must never require an edit in this file.
-if (!/"promptfoo"\s*:\s*"\d+\.\d+\.\d+"/.test(reviewerPackage)) {
-  errors.push(`${reviewerPackagePath}: missing "promptfoo" dependency with a semver version`);
+if (/"promptfoo"\s*:/.test(reviewerPackage)) {
+  errors.push(`${reviewerPackagePath}: unexpected promptfoo dependency; use the native eval runners`);
 }
 
-const promptfooPath = "packages/code-reviewer/promptfooconfig.yaml";
-const promptfoo = await load(promptfooPath);
-const evalCases = [...promptfoo.matchAll(/^ {2}- description:/gm)].length;
+const evalFixturesPath = "packages/code-reviewer/src/evals/fixtures.ts";
+const evalFixtures = await load(evalFixturesPath);
+const evalCaseSection = evalFixtures.split("export const LIVE_REACT_MIGRATION_CASE")[0];
+const evalCases = [...evalCaseSection.matchAll(/^ {4}id: "/gm)].length;
 if (evalCases !== 7) {
-  errors.push(`${promptfooPath}: expected exactly 7 fixed eval cases, found ${evalCases}`);
+  errors.push(`${evalFixturesPath}: expected exactly 7 fixed eval cases, found ${evalCases}`);
 }
 
-const livePromptfooPath = "packages/code-reviewer/promptfoo.live.yaml";
-const livePromptfoo = await load(livePromptfooPath);
-for (const marker of ["mode: live", "type: llm-rubric", "id: openrouter:openai/gpt-4o-mini", "temperature: 0"]) {
-  requireText(livePromptfooPath, livePromptfoo, marker);
+const liveMatrixPath = "packages/code-reviewer/src/evals/run-matrix-evals.ts";
+const liveMatrix = await load(liveMatrixPath);
+for (const marker of ['mode: "live"', "JudgeResultSchema", "openai/gpt-4o-mini", "temperature: 0"]) {
+  requireText(liveMatrixPath, liveMatrix, marker);
 }
 for (const model of ["z-ai/glm-5.1", "deepseek/deepseek-v4-flash", "mistralai/mistral-small-3.2-24b-instruct"]) {
-  const declaration = new RegExp(`^ {6}model: ${escapeRegExp(model)}$`, "gm");
-  if ([...livePromptfoo.matchAll(declaration)].length !== 1) {
-    errors.push(`${livePromptfooPath}: expected exactly one declared model ${model}`);
+  if (liveMatrix.split(model).length - 1 !== 1) {
+    errors.push(`${liveMatrixPath}: expected exactly one declared model ${model}`);
   }
 }
 
