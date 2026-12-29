@@ -114,6 +114,10 @@ not silently rewrite product rules to match an implementation shortcut.
 - GitHub workflows use least privilege. Fork pull requests must not receive
   provider secrets.
 - RLS is defense in depth and must remain enabled on all user-owned tables.
+- The CSP in `astro.config.mjs` allows only the app's own files. A script, style,
+  image or browser request from another origin needs a directive there, and a
+  `style` attribute in server-rendered HTML is blocked. `astro dev` sends no CSP,
+  so check such a change in a build.
 - Treat logs, screenshots and CI artifacts as potentially public; redact email
   addresses, tokens and private project identifiers.
 - The `permissions.deny` list in `.claude/settings.json` constrains the file
