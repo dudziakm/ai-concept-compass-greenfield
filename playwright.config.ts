@@ -11,7 +11,8 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 2 : 0,
   workers: 1,
-  reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
+  // No HTML report in CI: artifacts of a public repository are public, and a report shows typed values.
+  reporter: process.env.CI ? "github" : "list",
   use: {
     baseURL,
     trace: "on-first-retry",
