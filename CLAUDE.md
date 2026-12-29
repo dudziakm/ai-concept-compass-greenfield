@@ -63,7 +63,8 @@ server-rendered by default. API routes must export `const prerender = false`.
   (server-only secrets declared in `astro.config.mjs` `env.schema`).
 - `src/middleware.ts` — runs on every request, resolves the current user into
   `context.locals.user`, and redirects unauthenticated traffic away from
-  `PROTECTED_ROUTES`.
+  `PROTECTED_ROUTES`. It also sets the security headers. The CSP comes from
+  `security.csp` in `astro.config.mjs`.
 - API endpoints: `src/pages/api/auth/{signin,signup,signout}.ts`
 - Auth pages: `src/pages/auth/{signin,signup,confirm-email}.astro`
 - Protected page example: `src/pages/dashboard.astro`
