@@ -36,8 +36,11 @@ session. Secrets must never be printed or committed.
    `npx wrangler secret put <NAME>`; use the public anon/publishable key only.
 2. Run `npm run lint`, `npm run typecheck`, `npm run test:coverage` and
    `npm run build` on the chosen revision.
-3. Deploy with `npx wrangler deploy` after the human approves the target account.
-4. Record Worker URL, UTC timestamp, git SHA and deploy identifier.
+3. After the human approves the target account, upload the build without traffic:
+   `npx wrangler versions upload --strict --tag <sha> --message "<text>"`. Check the version URL that it prints, then
+   switch with `npx wrangler versions deploy <version-id>@100%`.
+4. Record Worker URL, UTC timestamp, git SHA and deploy identifier in `context/evidence/`. The latest record is
+   `context/evidence/public-deployment-2026-12-29.md`.
 5. Add the public callback/redirect URL to hosted auth configuration.
 
 ## Post-deploy verification
